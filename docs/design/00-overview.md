@@ -43,6 +43,7 @@
 | 3 | 검증 완료 재고 풀 | `/stock-pool` | 영업 총괄 | [03-stock-pool.md](./03-stock-pool.md) |
 | 4 | 컨테이너 관리 | `/containers` | 영업·물류·회계 | [04-container.md](./04-container.md) |
 | 5 | 차량 매집 등록 | `/vehicles/new` | 영업 담당자 | [05-vehicle-register.md](./05-vehicle-register.md) |
+| 6 | 매칭 검사 (외부감사 대응) | `/audit` | 회계 팀장 | (메인 대시보드 §④에서 분리) |
 
 > **디자인 시스템**: [00-design-system.md](./00-design-system.md) — 색상·타이포·컴포넌트·모션 공통 규칙
 

@@ -24,6 +24,8 @@ type Props = {
   href?: string;
   /** 우측 상단 보조 컨텐츠 (Tooltip 트리거 등) */
   rightSlot?: React.ReactNode;
+  /** 카드 하단 시각화 영역 (스파크라인 등) */
+  bottomSlot?: React.ReactNode;
 };
 
 /**
@@ -43,6 +45,7 @@ export function KpiCard({
   invertDeltaColor,
   href,
   rightSlot,
+  bottomSlot,
 }: Props) {
   const inner = (
     <Card
@@ -83,6 +86,8 @@ export function KpiCard({
             </span>
           )}
         </div>
+
+        {bottomSlot && <div className="mt-1 -mx-1">{bottomSlot}</div>}
 
         {href && (
           <div className="mt-auto flex items-center justify-end pt-1 text-xs font-medium text-slate-500 opacity-0 transition-opacity duration-150 group-hover:text-slate-700 group-hover:opacity-100">

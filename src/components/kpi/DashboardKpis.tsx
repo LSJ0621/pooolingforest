@@ -1,7 +1,8 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
-import { mockVehicles } from "@/lib/mock";
+import { mockKpiTrend, mockVehicles } from "@/lib/mock";
 import { calculateTotalVatLoss } from "@/lib/vat-loss";
 import { KpiCard } from "./KpiCard";
+import { KpiSparkline } from "./KpiSparkline";
 import { VatLossKpiCard } from "./VatLossKpiCard";
 
 /**
@@ -38,6 +39,7 @@ export function DashboardKpis() {
         suffix="대"
         delta={5}
         href="/stock-pool"
+        bottomSlot={<KpiSparkline data={mockKpiTrend.verified} tone="success" />}
       />
       <KpiCard
         tone="warning"
@@ -46,6 +48,7 @@ export function DashboardKpis() {
         value={warning}
         suffix="대"
         delta={-2}
+        bottomSlot={<KpiSparkline data={mockKpiTrend.warning} tone="warning" />}
       />
       <KpiCard
         tone="destructive"
@@ -55,8 +58,15 @@ export function DashboardKpis() {
         suffix="대"
         delta={1}
         invertDeltaColor
+        bottomSlot={
+          <KpiSparkline data={mockKpiTrend.blocked} tone="destructive" />
+        }
       />
-      <VatLossKpiCard totalKrw={vatLoss} lossCount={vatLossCount} />
+      <VatLossKpiCard
+        totalKrw={vatLoss}
+        lossCount={vatLossCount}
+        trendData={mockKpiTrend.vatLoss}
+      />
     </section>
   );
 }

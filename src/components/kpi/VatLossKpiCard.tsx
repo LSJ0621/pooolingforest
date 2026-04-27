@@ -5,12 +5,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { KpiCard } from "./KpiCard";
+import { KpiSparkline } from "./KpiSparkline";
 
 type Props = {
   /** 총 부가세 손실 추정 (KRW) */
   totalKrw: number;
   /** 손실 차량 수 */
   lossCount: number;
+  /** 7일 추세 (옵션) — 카드 하단 스파크라인 */
+  trendData?: number[];
 };
 
 /**
@@ -20,7 +23,7 @@ type Props = {
  * docs/business-logic.md §4 ① "💸 예상 부가세 손실 KPI 계산 기준" 참고.
  * 계산 대상: 필수 ⑤ + 필수 ⑥ + 주의 ① + 주의 ⑤ (세무 리스크 항목 4개).
  */
-export function VatLossKpiCard({ totalKrw, lossCount }: Props) {
+export function VatLossKpiCard({ totalKrw, lossCount, trendData }: Props) {
   return (
     <KpiCard
       tone="info"
@@ -28,6 +31,9 @@ export function VatLossKpiCard({ totalKrw, lossCount }: Props) {
       label="예상 부가세 손실"
       value={totalKrw}
       formatPreset="krw"
+      bottomSlot={
+        trendData ? <KpiSparkline data={trendData} tone="info" /> : undefined
+      }
       rightSlot={
         <Tooltip>
           <TooltipTrigger
