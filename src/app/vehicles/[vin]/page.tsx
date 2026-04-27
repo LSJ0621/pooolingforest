@@ -1,14 +1,54 @@
-import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
+import { notFound } from "next/navigation";
+import { findMockVehicle } from "@/lib/mock";
+import { ChecklistPanel } from "@/components/checklist/ChecklistPanel";
+import { AttachmentMiniGallery } from "@/components/vehicle/AttachmentMiniGallery";
+import { PurchaseInfoCard } from "@/components/vehicle/PurchaseInfoCard";
+import { SalesInfoCard } from "@/components/vehicle/SalesInfoCard";
+import { VehicleDetailHeader } from "@/components/vehicle/VehicleDetailHeader";
+import { VehicleDetailTabs } from "@/components/vehicle/VehicleDetailTabs";
 
 type Params = { params: Promise<{ vin: string }> };
 
+/**
+ * 차량 상세 페이지.
+ * docs/design/02-vehicle-detail.md 참고.
+ *
+ * 레이아웃:
+ *  ① 헤더 (VIN + 상태 머신 + CTA)
+ *  ② 좌측 (4 col): 매입 / 매출 / 첨부 미니 갤러리
+ *  ③ 우측 (8 col): 13개 체크리스트 패널
+ *  ④ 하단 탭: 첨부서류 / 매입-매출 매칭 / 활동 내역
+ */
 export default async function VehicleDetailPage({ params }: Params) {
   const { vin } = await params;
+  const vehicle = findMockVehicle(vin);
+  if (!vehicle) notFound();
+
   return (
-    <PagePlaceholder
-      title="차량 상세"
-      description="Phase D1 단계에서 헤더·매입/매출 카드·13개 체크리스트·하단 탭을 구현합니다."
-      meta={`VIN: ${vin}`}
-    />
+    <div className="px-8 py-6">
+      <div className="mx-auto max-w-7xl space-y-5">
+        {/* ① 헤더 */}
+        <VehicleDetailHeader vehicle={vehicle} />
+
+        {/* ②③ 본문 그리드 */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <aside className="space-y-4 lg:col-span-4">
+            <PurchaseInfoCard purchase={vehicle.purchase} />
+            <SalesInfoCard sales={vehicle.sales} />
+            <AttachmentMiniGallery vehicle={vehicle} />
+          </aside>
+
+          <section className="lg:col-span-8">
+            <ChecklistPanel
+              checklist={vehicle.checklist}
+              result={vehicle.checklistResult}
+            />
+          </section>
+        </div>
+
+        {/* ④ 하단 탭 */}
+        <VehicleDetailTabs vehicle={vehicle} />
+      </div>
+    </div>
   );
 }
