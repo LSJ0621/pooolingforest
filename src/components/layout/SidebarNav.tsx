@@ -1,28 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import {
-  ClipboardCheck,
-  LayoutDashboard,
-  Package2,
-  Plus,
-  Ship,
-} from "lucide-react";
+import { Car, ClipboardCheck, LayoutDashboard } from "lucide-react";
 import { SidebarNavItem } from "./SidebarNavItem";
 
 /**
- * 사이드바 메인 네비게이션 — 5개 항목.
+ * 사이드바 메인 네비게이션 — 회계 전용 3개 항목.
  *
- * - 대시보드 / 매집 등록 / 검증 완료 재고 / 컨테이너 / 매칭 검사
- * - 차량 상세는 별도 진입점 없이 다른 페이지에서 클릭으로 들어감 (헤더 검색·VIN 클릭).
- * - 매칭 검사(/audit): 매입-매출 매칭 그리드 — 외부감사 표본 응답 시점에만 보는 화면이라
- *   메인 대시보드에서 분리해 별도 라우트로 둠.
+ * - 대시보드 / 차량 관리 / 매칭 검사
+ * - 영업·물류 도구(매집 등록·컨테이너·재고 풀)는 본 회계 대시보드 범위 밖이라 제거됨.
+ *   회계 팀장은 이 3개 화면 + 차량 상세(클릭으로 진입)만 본다.
  */
 const NAV_ITEMS = [
   { href: "/", icon: LayoutDashboard, label: "대시보드" },
-  { href: "/vehicles/new", icon: Plus, label: "매집 등록" },
-  { href: "/stock-pool", icon: Package2, label: "검증 완료 재고" },
-  { href: "/containers", icon: Ship, label: "컨테이너" },
+  { href: "/vehicles", icon: Car, label: "차량 관리" },
   { href: "/audit", icon: ClipboardCheck, label: "매칭 검사" },
 ] as const;
 
@@ -31,7 +22,7 @@ export function SidebarNav() {
   return (
     <nav className="flex flex-col gap-1 p-3" aria-label="주요 메뉴">
       {NAV_ITEMS.map((item) => {
-        // 루트는 정확 일치, 그 외는 prefix 매칭 (예: /containers/ctn-001)
+        // 루트는 정확 일치, 그 외는 prefix 매칭 (예: /vehicles/KMHD…)
         const isActive =
           item.href === "/"
             ? pathname === "/"

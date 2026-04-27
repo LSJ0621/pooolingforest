@@ -1,11 +1,11 @@
 /**
- * Mock 대시보드 신규 지표 — 오늘의 흐름 + 내 작업 현황
+ * Mock 대시보드 지표 — KPI 7일 추세 + 차단 추이 14일 + 내 작업 현황
  *
  * docs/design/01-main-dashboard.md §⑤·⑥ 참고.
  * 실제 API·DB 연동 없이 정적 값 사용.
  */
 
-import type { MyWorkMetrics, TodayFlowMetrics } from "@/types";
+import type { BlockTrendPoint, MyWorkMetrics } from "@/types";
 
 /** 최근 7일 추세 — KPI 카드 스파크라인용 (왼쪽=오래된, 오른쪽=오늘) */
 export const mockKpiTrend = {
@@ -22,25 +22,31 @@ export const mockKpiTrend = {
   ],
 };
 
-/** 오늘의 흐름 — 등록·검증·승인·차단 + 어제 대비 */
-export const mockTodayFlow: TodayFlowMetrics = {
-  registered: 8,
-  verified: 5,
-  released: 3,
-  blocked: 1,
-  yesterday: {
-    registered: 6,
-    verified: 7,
-    released: 4,
-    blocked: 0,
-  },
-};
-
 /** 회계 팀장 본인의 작업 현황 */
 export const mockMyWork: MyWorkMetrics = {
   todayProcessed: 12,
   todayApproved: 9,
   todayResolved: 3,
   pendingCount: 8,
-  staleRequestCount: 3,
 };
+
+/**
+ * 최근 14일 일별 신규 차단 발생 건수 — BlockTrendCard 꺾은선 차트.
+ * 마지막 항목이 오늘(2026-04-27).
+ */
+export const mockBlockTrend: BlockTrendPoint[] = [
+  { date: "2026-04-14", count: 0 },
+  { date: "2026-04-15", count: 1 },
+  { date: "2026-04-16", count: 2 },
+  { date: "2026-04-17", count: 1 },
+  { date: "2026-04-18", count: 0 },
+  { date: "2026-04-19", count: 1 },
+  { date: "2026-04-20", count: 3 },
+  { date: "2026-04-21", count: 2 },
+  { date: "2026-04-22", count: 1 },
+  { date: "2026-04-23", count: 0 },
+  { date: "2026-04-24", count: 2 },
+  { date: "2026-04-25", count: 4 },
+  { date: "2026-04-26", count: 2 },
+  { date: "2026-04-27", count: 1 },
+];

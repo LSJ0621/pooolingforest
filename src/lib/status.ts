@@ -68,11 +68,6 @@ export const alarmLevelVisual: Record<AlarmLevel, StatusVisual> = {
     icon: XCircle,
     label: ALARM_LEVEL_LABEL.URGENT,
   },
-  WARNING: {
-    tone: "warning",
-    icon: AlertTriangle,
-    label: ALARM_LEVEL_LABEL.WARNING,
-  },
   INFO: { tone: "info", icon: Info, label: ALARM_LEVEL_LABEL.INFO },
 };
 

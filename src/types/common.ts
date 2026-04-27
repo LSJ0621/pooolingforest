@@ -26,9 +26,9 @@ export const VEHICLE_STATUS_LABEL: Record<VehicleStatus, string> = {
   DRAFT: "매집 초안",
   COLLECTING: "증빙 수집",
   VERIFYING: "검증·신고 확인",
-  PENDING_RELEASE: "릴리즈 대기",
-  LOADED: "적입",
-  SEAL_CONFIRMED: "봉인 확인",
+  PENDING_RELEASE: "회계 승인 대기",
+  LOADED: "판매 가능",
+  SEAL_CONFIRMED: "판매 완료",
 };
 
 // ─────────────────────────────────────────────────────────
@@ -98,16 +98,18 @@ export const CONTAINER_SIZE_LABEL: Record<ContainerSize, string> = {
 // ─────────────────────────────────────────────────────────
 
 /**
- * 알람 단계.
- * - URGENT: HARD BLOCK 발생 (즉시 조치 필요)
- * - WARNING: SOFT WARN 패턴 감지 (회계 판단 필요)
- * - INFO: 시간 알림·외부감사 D-N 등
+ * 알람 단계 (2종).
+ * - URGENT: 사후 차단 시나리오 — 이미 통과한 차량이 사후 압류·도난·문서위조 등으로
+ *           자동 차단된 케이스. 회계 팀장이 즉시 영업·관세사에 통보해야 함.
+ * - INFO: 일상 공지·시간 알림 (외부감사 D-N, 부가세 신고 D-N 등)
+ *
+ * 이전의 WARNING 단계는 차량 관리 페이지의 "주의" bucket 으로 흡수됨 — 회계가
+ * 일상적으로 차량 리스트에서 처리하므로 알람으로 따로 띄우지 않는다.
  */
-export type AlarmLevel = "URGENT" | "WARNING" | "INFO";
+export type AlarmLevel = "URGENT" | "INFO";
 
 export const ALARM_LEVEL_LABEL: Record<AlarmLevel, string> = {
   URGENT: "긴급",
-  WARNING: "주의",
   INFO: "정보",
 };
 

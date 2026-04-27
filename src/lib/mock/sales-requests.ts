@@ -24,7 +24,7 @@ export const mockSalesUrgentRequests: SalesUrgentRequest[] = [
     requesterName: "박영업",
     requesterTeam: "수출영업1팀",
     message:
-      "압류 해제 등기 받아왔습니다. 차단 해소 후 재검증 부탁드립니다. 내일 컨테이너 편성 마감입니다.",
+      "압류 해제 등기 받아왔습니다. 차단 해소 후 재검증 부탁드립니다. 내일까지 회계 승인 부탁드립니다.",
     relatedIssue: "필수 ④ 압류 미해제",
     requestedAt: "2026-04-27T08:35:00Z",
   },
@@ -54,7 +54,7 @@ export const mockSalesUrgentRequests: SalesUrgentRequest[] = [
     requesterName: "최영업",
     requesterTeam: "수출영업3팀",
     message:
-      "현금 매입 영수증 보강하고 매도인 신분증 사본 추가했습니다. 검증 통과 후 카트에 담겠습니다.",
+      "현금 매입 영수증 보강하고 매도인 신분증 사본 추가했습니다. 검증 통과시켜 주시면 영업에서 후속 처리하겠습니다.",
     relatedIssue: "주의 ① 현금↔영세율 비대칭",
     requestedAt: "2026-04-26T22:10:00Z",
   },

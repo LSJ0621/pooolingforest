@@ -7,19 +7,24 @@ import { VatLossKpiCard } from "./VatLossKpiCard";
 
 /**
  * 대시보드 상단 KPI 4종.
- * docs/design/01-main-dashboard.md §④
+ * docs/design/01-main-dashboard.md §① 참고.
  *
- * 분류 카운트는 mockVehicles에서 직접 집계 (Server Component).
- * Δ(어제 대비)는 디자인 명세 §④ 정적 값 사용.
+ * 분류 카운트는 mockVehicles 중 **승인 대기 단계**(LOADED·SEAL_CONFIRMED 제외)에 한해
+ * 집계한다. 회계 팀장의 일일 작업 대상이 명확히 보이도록.
+ * Δ(어제 대비)는 정적 값 사용.
  */
 export function DashboardKpis() {
-  const verified = mockVehicles.filter(
+  // 회계가 결정해야 하는 단계의 차량만 카운트
+  const inApprovalQueue = mockVehicles.filter(
+    (v) => v.status !== "LOADED" && v.status !== "SEAL_CONFIRMED",
+  );
+  const verified = inApprovalQueue.filter(
     (v) => v.checklistResult === "VERIFIED",
   ).length;
-  const warning = mockVehicles.filter(
+  const warning = inApprovalQueue.filter(
     (v) => v.checklistResult === "WARNING",
   ).length;
-  const blocked = mockVehicles.filter(
+  const blocked = inApprovalQueue.filter(
     (v) => v.checklistResult === "BLOCKED",
   ).length;
 
@@ -38,7 +43,7 @@ export function DashboardKpis() {
         value={verified}
         suffix="대"
         delta={5}
-        href="/stock-pool"
+        href="/vehicles?bucket=verified"
         bottomSlot={<KpiSparkline data={mockKpiTrend.verified} tone="success" />}
       />
       <KpiCard

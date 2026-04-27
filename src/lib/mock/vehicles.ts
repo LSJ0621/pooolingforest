@@ -4,19 +4,21 @@
  * 본 데이터는 createVehicle 빌더가 13개 체크리스트를 자동 채점하므로,
  * vehicle.checklistResult / vehicle.checklist 는 손으로 지정하지 않는다.
  *
- * 시나리오 의도와 자동 채점 결과 분포:
+ * 5종 Bucket 분포 (회계 페르소나 단일 사이드바 모델):
  *
- * | 그룹명          | 시나리오 의도        | 자동 채점 결과            |
- * |---              |---                   |---                        |
- * | NORMAL_PURCHASE | 정상 매입·매출 22대  | 16대 VERIFIED + 6대 WARNING |
- * | WARNING_INTENT  | 주의 시나리오 5대    | 5대 WARNING                |
- * | BLOCKED_INTENT  | 차단 시나리오 3대    | 3대 BLOCKED                |
+ * | Bucket        | 의미                  | 매핑                          | 수 |
+ * |---            |---                    |---                            |---|
+ * | sold          | 판매 완료              | SEAL_CONFIRMED                | 6  |
+ * | approved      | 판매 가능              | LOADED                        | 4  |
+ * | verified      | 승인 대기 — 검증 완료  | PENDING_RELEASE + VERIFIED    | 11 |
+ * | warning       | 승인 대기 — 주의       | PENDING_RELEASE + WARNING     | 6  |
+ * | blocked       | 승인 대기 — 차단       | VERIFYING/COLLECTING + BLOCKED| 3  |
  *
- * NORMAL_PURCHASE 그룹의 INDIVIDUAL_CASH 매입 6대는
+ * NORMAL_PURCHASE 그룹의 INDIVIDUAL_CASH 1대는
  * "현금 매입 + 영세율 수출 비대칭" 룰(주의 ①)에 의해 자동으로 WARNING 으로 격상된다.
- * 이것은 룰 2의 의도된 동작이며, 실제 회계 팀장이 한 번 더 봐야 할 흔한 패턴.
+ * (이전 버전의 cash 6대 중 5대는 BUSINESS/AUCTION 으로 전환하여 sold/approved/verified 로 흩어짐)
  *
- * 결과 KPI: 🟢 16대 / 🟡 11대 / 🔴 3대
+ * 대시보드 KPI 는 "승인 대기" 차량만 카운트 → 🟢 11 / 🟡 6 / 🔴 3
  */
 
 import { createVehicle } from "./factory";
@@ -65,7 +67,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 32_000,
     size: "MEDIUM",
     color: "BLACK",
-    status: "PENDING_RELEASE",
+    status: "SEAL_CONFIRMED",
     salesRep: "박영업",
     purchase: {
       vendorName: "한국오토딜러(주)",
@@ -98,11 +100,11 @@ const NORMAL_PURCHASE: Vehicle[] = [
     status: "PENDING_RELEASE",
     salesRep: "김영업",
     purchase: {
-      vendorName: "이몽룡",
-      purchaseType: "INDIVIDUAL_CASH",
+      vendorName: "남도오토매매상사",
+      purchaseType: "BUSINESS",
       price: 22_000_000,
       purchaseDate: "2026-04-19",
-      deemedDeduction: 2_000_000,
+      deemedDeduction: 0,
     },
     sales: {
       buyerCode: "ABC-TR",
@@ -125,14 +127,14 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 40_000,
     size: "SMALL",
     color: "WHITE",
-    status: "PENDING_RELEASE",
+    status: "SEAL_CONFIRMED",
     salesRep: "박영업",
     purchase: {
-      vendorName: "성춘향",
-      purchaseType: "INDIVIDUAL_CASH",
+      vendorName: "한국오토매매(주)",
+      purchaseType: "BUSINESS",
       price: 15_000_000,
       purchaseDate: "2026-04-20",
-      deemedDeduction: 1_363_636,
+      deemedDeduction: 0,
     },
     sales: {
       buyerCode: "VN-HCM",
@@ -155,14 +157,14 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 70_000,
     size: "MEDIUM",
     color: "SILVER",
-    status: "PENDING_RELEASE",
+    status: "SEAL_CONFIRMED",
     salesRep: "최영업",
     purchase: {
-      vendorName: "변학도",
-      purchaseType: "INDIVIDUAL_CASH",
+      vendorName: "기아오토매매상사",
+      purchaseType: "BUSINESS",
       price: 14_500_000,
       purchaseDate: "2026-04-21",
-      deemedDeduction: 1_318_181,
+      deemedDeduction: 0,
     },
     sales: {
       buyerCode: "AE-DUBAI",
@@ -185,7 +187,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 85_000,
     size: "MEDIUM",
     color: "BLACK",
-    status: "PENDING_RELEASE",
+    status: "SEAL_CONFIRMED",
     salesRep: "최영업",
     purchase: {
       vendorName: "수입차매매(주)",
@@ -215,7 +217,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 45_000,
     size: "MEDIUM",
     color: "WHITE",
-    status: "PENDING_RELEASE",
+    status: "SEAL_CONFIRMED",
     salesRep: "김영업",
     purchase: {
       vendorName: "롯데오토옥션",
@@ -245,7 +247,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 55_000,
     size: "SMALL",
     color: "BLUE",
-    status: "PENDING_RELEASE",
+    status: "SEAL_CONFIRMED",
     salesRep: "박영업",
     purchase: {
       vendorName: "오토옥션",
@@ -275,7 +277,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 28_000,
     size: "LARGE",
     color: "WHITE",
-    status: "PENDING_RELEASE",
+    status: "LOADED",
     salesRep: "최영업",
     purchase: {
       vendorName: "현대오토딜러",
@@ -305,7 +307,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 38_000,
     size: "SMALL",
     color: "RED",
-    status: "PENDING_RELEASE",
+    status: "LOADED",
     salesRep: "박영업",
     purchase: {
       vendorName: "기아오토매매상사",
@@ -335,14 +337,14 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 42_000,
     size: "MEDIUM",
     color: "BLUE",
-    status: "PENDING_RELEASE",
+    status: "LOADED",
     salesRep: "김영업",
     purchase: {
-      vendorName: "박문수",
-      purchaseType: "INDIVIDUAL_CASH",
+      vendorName: "기아매매단지",
+      purchaseType: "BUSINESS",
       price: 17_000_000,
       purchaseDate: "2026-04-24",
-      deemedDeduction: 1_545_454,
+      deemedDeduction: 0,
     },
     sales: {
       buyerCode: "ABC-TR",
@@ -368,11 +370,11 @@ const NORMAL_PURCHASE: Vehicle[] = [
     status: "LOADED",
     salesRep: "박영업",
     purchase: {
-      vendorName: "이도령",
-      purchaseType: "INDIVIDUAL_CASH",
+      vendorName: "동남오토매매(주)",
+      purchaseType: "BUSINESS",
       price: 10_500_000,
       purchaseDate: "2026-04-12",
-      deemedDeduction: 954_545,
+      deemedDeduction: 0,
     },
     sales: {
       buyerCode: "VN-HCM",
@@ -395,7 +397,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 95_000,
     size: "MEDIUM",
     color: "WHITE",
-    status: "LOADED",
+    status: "PENDING_RELEASE",
     salesRep: "최영업",
     purchase: {
       vendorName: "오토옥션",
@@ -485,7 +487,7 @@ const NORMAL_PURCHASE: Vehicle[] = [
     mileageKm: 25_000,
     size: "SMALL",
     color: "YELLOW",
-    status: "VERIFYING",
+    status: "PENDING_RELEASE",
     salesRep: "김영업",
     purchase: {
       vendorName: "한오토매매상사",

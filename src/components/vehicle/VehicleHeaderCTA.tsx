@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, MessageSquare, PauseCircle, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { CheckCircle2, MessageSquare, Undo2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BlockReasonSheet } from "@/components/dashboard/BlockReasonSheet";
 import { ReleaseConfirmDialog } from "@/components/dashboard/ReleaseConfirmDialog";
-import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
+import { CancelApprovalDialog } from "./CancelApprovalDialog";
 import { RemediationRequestDialog } from "./RemediationRequestDialog";
 
 type Props = {
@@ -16,43 +15,40 @@ type Props = {
 
 /**
  * 차량 상세 헤더 우측 CTA 버튼 그룹.
- * 차량 상태에 따라 액션 분기:
- *  - VERIFIED / WARNING: [✅ 릴리즈 승인] · [⏸ 보류] · [📩 보완 요청]
- *  - BLOCKED: [📩 보완 요청] · [차단 사유]
- *  - 적입 이후: 비활성 안내
+ * 회계 페르소나의 단일 결정 흐름:
+ *  - 이미 승인됨(LOADED/SEAL_CONFIRMED): [승인 취소] (사유 입력 필수)
+ *  - VERIFIED / WARNING (승인 대기): [승인] · [보완 요청]
+ *  - BLOCKED: [보완 요청] · [차단 사유]
  */
 export function VehicleHeaderCTA({ vehicle }: Props) {
-  const [releaseOpen, setReleaseOpen] = useState(false);
+  const [approveOpen, setApproveOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const [blockSheet, setBlockSheet] = useState(false);
   const [remediation, setRemediation] = useState(false);
 
   const result = vehicle.checklistResult;
-  const afterRelease =
+  const isApproved =
     vehicle.status === "LOADED" || vehicle.status === "SEAL_CONFIRMED";
-
-  if (afterRelease) {
-    return (
-      <div className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-800">
-        <div className="flex items-center gap-1.5 font-medium">
-          <CheckCircle2 size={12} aria-hidden />
-          <span>이미 릴리즈 승인됨</span>
-        </div>
-        <p className="mt-0.5 text-green-700">
-          현재 단계: {vehicle.status === "LOADED" ? "적입" : "봉인 확인"}
-        </p>
-      </div>
-    );
-  }
 
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        {result === "BLOCKED" ? (
+        {isApproved ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setCancelOpen(true)}
+            className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+          >
+            <Undo2 size={14} aria-hidden />
+            승인 취소
+          </Button>
+        ) : result === "BLOCKED" ? (
           <>
             <Button
               size="sm"
               onClick={() => setRemediation(true)}
-              className={cn("bg-sky-700 text-white hover:bg-sky-800")}
+              className="bg-sky-700 text-white hover:bg-sky-800"
             >
               <MessageSquare size={14} aria-hidden />
               보완 요청
@@ -71,19 +67,11 @@ export function VehicleHeaderCTA({ vehicle }: Props) {
           <>
             <Button
               size="sm"
-              onClick={() => setReleaseOpen(true)}
+              onClick={() => setApproveOpen(true)}
               className="bg-sky-700 text-white hover:bg-sky-800"
             >
               <CheckCircle2 size={14} aria-hidden />
-              릴리즈 승인
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => toast.info("보류 처리됨 (Mock)")}
-            >
-              <PauseCircle size={14} aria-hidden />
-              보류
+              승인
             </Button>
             <Button
               variant="ghost"
@@ -100,8 +88,13 @@ export function VehicleHeaderCTA({ vehicle }: Props) {
 
       <ReleaseConfirmDialog
         vehicle={vehicle}
-        open={releaseOpen}
-        onOpenChange={setReleaseOpen}
+        open={approveOpen}
+        onOpenChange={setApproveOpen}
+      />
+      <CancelApprovalDialog
+        vehicle={cancelOpen ? vehicle : null}
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
       />
       <BlockReasonSheet
         vehicle={blockSheet ? vehicle : null}

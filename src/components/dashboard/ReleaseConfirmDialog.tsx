@@ -27,8 +27,10 @@ type Props = {
 };
 
 /**
- * 선적 릴리즈 승인 확인 다이얼로그.
+ * 회계 승인 확인 다이얼로그.
  * 단일·일괄 모두 처리. Mock 환경: 토스트 + 콜백.
+ *
+ * 회계 승인 = 검증 통과 결정. 이후 영업이 컨테이너 편성·선적 진행.
  */
 export function ReleaseConfirmDialog({
   vehicle,
@@ -46,8 +48,8 @@ export function ReleaseConfirmDialog({
     if (count === 0) return;
     const msg =
       count === 1
-        ? "릴리즈 승인 완료, 적입 단계로 진입했습니다."
-        : `${count}대 릴리즈 승인 완료, 적입 단계로 진입했습니다.`;
+        ? "회계 승인 완료. 영업에서 컨테이너 편성 가능합니다."
+        : `${count}대 회계 승인 완료. 영업에서 컨테이너 편성 가능합니다.`;
     toast.success(msg);
     onConfirmed?.();
   };
@@ -58,13 +60,13 @@ export function ReleaseConfirmDialog({
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-slate-950">
             <CheckCircle2 size={18} className="text-sky-700" aria-hidden />
-            선적 릴리즈 승인
+            회계 승인
           </AlertDialogTitle>
           <AlertDialogDescription>
             {isBulk
-              ? `${count}대 차량을 선적 릴리즈 승인합니다.`
+              ? `${count}대 차량을 회계 승인 처리합니다. 영업에서 컨테이너 편성·선적이 가능해집니다.`
               : vehicle
-                ? "이 차량을 선적 릴리즈 승인합니다. 적입 단계로 진입하며 영업·물류에 알림이 발송됩니다."
+                ? "이 차량을 회계 승인 처리합니다. 영업에서 컨테이너 편성·선적이 가능해집니다."
                 : ""}
           </AlertDialogDescription>
         </AlertDialogHeader>
