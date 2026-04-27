@@ -57,11 +57,13 @@ function DropdownMenuLabel({
   className,
   inset,
   ...props
-}: MenuPrimitive.GroupLabel.Props & {
+}: React.ComponentProps<"div"> & {
   inset?: boolean
 }) {
+  // Base UI의 MenuPrimitive.GroupLabel은 Menu.Group 컨텍스트가 있어야 동작한다.
+  // 메뉴 전체 헤더 용도(그룹 라벨이 아님)로 쓰이고 있어 일반 div로 렌더한다.
   return (
-    <MenuPrimitive.GroupLabel
+    <div
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
