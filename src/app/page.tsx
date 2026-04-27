@@ -1,4 +1,3 @@
-import { AlarmQueue } from "@/components/alarm/AlarmQueue";
 import { ApprovalQueue } from "@/components/dashboard/ApprovalQueue";
 import { BlockTrendCard } from "@/components/dashboard/BlockTrendCard";
 import { MyWorkCard } from "@/components/dashboard/MyWorkCard";
@@ -14,13 +13,14 @@ import {
 /**
  * 메인 대시보드 — 회계 통제실.
  *
- * docs/design/01-main-dashboard.md 참고. 6개 영역:
+ * docs/design/01-main-dashboard.md 참고. 5개 영역:
  *  ① KPI 4종 (검증/주의/차단/부가세) + 7일 스파크라인
  *  ② 차단 발생 추이 (꺾은선 — 14일 일별 차단 건수)
- *  ③ 내 작업 현황 (도넛 + 미처리)
- *  ④ 알람 큐 (좌)
- *  ⑤ 회계 승인 대기 큐 (우, 메인 인터랙션)
- *  ⑥ 영업팀 긴급 처리 요청
+ *  ③ 내 작업 현황 (막대 — 승인/차단해소/미처리)
+ *  ④ 회계 승인 대기 큐 (가로 전체, 메인 인터랙션)
+ *  ⑤ 영업팀 긴급 처리 요청
+ *
+ * 알림은 헤더 벨 + 사이드바 "알림" 메뉴(/notifications)에서 통합 관리한다.
  */
 export default function HomePage() {
   const salesRequests = sortSalesRequests(mockSalesUrgentRequests);
@@ -32,9 +32,6 @@ export default function HomePage() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-950">
             메인 대시보드
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            회계 통제실 — 13개 체크리스트 채점 결과를 보고 회계 승인을 결정합니다.
-          </p>
         </header>
 
         {/* ① KPI 4종 (스파크라인 포함) */}
@@ -50,17 +47,10 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ④ 알람 큐 + ⑤ 승인 큐 — 핵심 작업 영역 */}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <div className="xl:col-span-4">
-            <AlarmQueue />
-          </div>
-          <div className="xl:col-span-8">
-            <ApprovalQueue />
-          </div>
-        </div>
+        {/* ④ 회계 승인 대기 큐 — 메인 작업 영역 (가로 전체) */}
+        <ApprovalQueue />
 
-        {/* ⑥ 영업팀 긴급 처리 요청 */}
+        {/* ⑤ 영업팀 긴급 처리 요청 */}
         <SalesUrgentRequests requests={salesRequests} />
       </div>
     </div>

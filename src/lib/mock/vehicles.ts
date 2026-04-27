@@ -24,6 +24,15 @@
 import { createVehicle } from "./factory";
 import type { Vehicle } from "@/types";
 
+// 회계팀원 5명 — 30대 차량을 분배해 "어떤 팀원이 어떤 차량을 처리했는지" 추적.
+// 인덱스별 배정은 김민지(현 사용자, 팀장)가 다양한 bucket(BLOCKED/WARNING/VERIFIED)을
+// 골고루 가지도록 의도적으로 섞었다.
+const ACCOUNTANT_ASSIGNMENTS = [
+  /* 0-9   */ "김민지", "이수진", "박지호", "최영준", "정아라", "김민지", "이수진", "박지호", "최영준", "정아라",
+  /* 10-19 */ "박지호", "최영준", "김민지", "이수진", "박지호", "김민지", "이수진", "박지호", "최영준", "정아라",
+  /* 20-29 */ "김민지", "정아라", "김민지", "이수진", "박지호", "정아라", "최영준", "김민지", "이수진", "정아라",
+] as const;
+
 // ─────────────────────────────────────────────────────────
 // NORMAL_PURCHASE — 정상 매입·매출 (22대)
 // 그 중 INDIVIDUAL_CASH 6대는 자동 채점 시 WARNING 으로 격상됨 (의도된 동작)
@@ -973,7 +982,11 @@ export const mockVehicles: Vehicle[] = [
   ...NORMAL_PURCHASE,
   ...WARNING_INTENT,
   ...BLOCKED_INTENT,
-];
+].map((v, i) => ({
+  ...v,
+  accountantInCharge:
+    ACCOUNTANT_ASSIGNMENTS[i] ?? ACCOUNTANT_ASSIGNMENTS[ACCOUNTANT_ASSIGNMENTS.length - 1],
+}));
 
 /** VIN 으로 차량 검색 */
 export function findMockVehicle(vin: string): Vehicle | undefined {

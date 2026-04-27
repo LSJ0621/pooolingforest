@@ -10,7 +10,7 @@
 풀링포레스트 2차 사전과제 — **(주)케이오토글로벌**(가상)의 중고차 수출 ERP.
 영업 총괄(빠른 선적)과 회계 팀장(세무·법적 리스크 방어) 사이 갈등을 **시스템 자동 채점 + 회계 릴리즈 승인** 구조로 해결합니다.
 
-**구현 범위**: 매집부터 **"선적 릴리즈 승인"** 까지. 선적 이후(B/L·잔금 입금·영세율 신고)는 본 과제 범위 밖입니다.
+**구현 범위**: 매집부터 **"증빙 완료 게이트(검증 → 회계 승인)"** 까지. 증빙이 모두 충족된 차량만 선적되며, 승인 후 외부 데이터(자동차365·도난 DB) 변화로 신규 압류·도난이 잡히는 경우는 **사후 알림(URGENT)** 으로 모니터링합니다. 선적 이후(B/L·잔금 입금·영세율 신고)는 본 과제 범위 밖입니다.
 
 **평가 핵심**: 회계 팀장 페르소나로 설계한 관리자 대시보드의 UI/UX 완성도.
 
@@ -24,14 +24,7 @@
 |---|---|
 | [docs/requirements.md](docs/requirements.md) | 과제 원문 — 평가 기준·제출 요구사항 |
 | [docs/research.md](docs/research.md) | 도메인 리서치 — 매입 유형·VIN·압류·외부감사 |
-| [docs/business-logic.md](docs/business-logic.md) | 비즈니스 로직 4개 룰 + 13개 체크리스트 + 3분류 |
-| [docs/design/00-overview.md](docs/design/00-overview.md) | 사이트맵·페이지 분리 원칙·사용자 흐름 |
-| [docs/design/00-design-system.md](docs/design/00-design-system.md) | 색상·타이포·컴포넌트 매핑·모션 |
-| [docs/design/01-main-dashboard.md](docs/design/01-main-dashboard.md) | 메인 대시보드 |
-| [docs/design/02-vehicle-detail.md](docs/design/02-vehicle-detail.md) | 차량 상세 (13개 체크리스트) |
-| [docs/design/03-stock-pool.md](docs/design/03-stock-pool.md) | 검증 완료 재고 풀 |
-| [docs/design/04-container.md](docs/design/04-container.md) | 컨테이너 관리 |
-| [docs/design/05-vehicle-register.md](docs/design/05-vehicle-register.md) | 차량 매집 등록 |
+| [docs/business-logic.md](docs/business-logic.md) | 비즈니스 로직 4개 룰 + 13개 체크리스트 + 5종 bucket 분류 |
 
 ---
 
@@ -68,33 +61,46 @@
 
 ```
 src/
-├── app/                          # Next.js 라우트
+├── app/                          # Next.js 라우트 (총 5개)
 │   ├── layout.tsx                # 한국어 + Provider 셸
-│   ├── page.tsx                  # 01 메인 대시보드
+│   ├── globals.css               # Tailwind v4 + 색상 토큰
+│   ├── page.tsx                  # 메인 대시보드 (KPI·차단 추이·내 작업·승인 큐·영업 긴급)
 │   ├── vehicles/
-│   │   ├── new/page.tsx          # 05 매집 등록
-│   │   └── [vin]/page.tsx        # 02 차량 상세
-│   ├── stock-pool/page.tsx       # 03 재고 풀
-│   ├── containers/
-│   │   ├── page.tsx              # 04 컨테이너 목록
-│   │   └── [id]/page.tsx         # 04 컨테이너 상세
-│   └── api/                      # Mock API (필요 시)
+│   │   ├── page.tsx              # 차량 관리 (전체 목록 + 5종 bucket 필터)
+│   │   └── [vin]/page.tsx        # 차량 상세 (13개 체크리스트 + 매입/매출 + 매칭 + 증빙 + 감사 이력)
+│   ├── notifications/page.tsx    # 알림 목록 (URGENT/INFO 2단계)
+│   └── audit/page.tsx            # 매칭 검사 (외부감사 표본 응답용 그리드)
 ├── components/
-│   ├── ui/                       # shadcn — 직접 수정 X
-│   ├── layout/                   # Header, Sidebar (전 페이지 공통)
-│   ├── vehicle/                  # VehicleCard, VehicleStatusBadge 등
-│   ├── checklist/                # ChecklistItem, ChecklistPanel
-│   ├── kpi/                      # KpiCard
-│   ├── alarm/                    # AlarmQueue, AlarmItem
-│   └── container/                # ContainerWidget, ContainerCard
+│   ├── ui/                       # shadcn (Base UI 기반) — 직접 수정 X
+│   ├── layout/                   # TopHeader, SidebarNav, HeaderUserMenu, HeaderNotificationBell
+│   ├── common/                   # 도메인 무관 공통 컴포넌트 (TrafficIcon 등)
+│   ├── kpi/                      # DashboardKpis, KpiSparkline
+│   ├── dashboard/                # ApprovalQueue, BlockTrendCard, MyWorkCard, SalesUrgentRequests, MatchingGrid
+│   ├── vehicle/                  # VehicleDetailHeader, PurchaseInfoCard, SalesInfoCard, MatchingTab, AttachmentsTab, AuditTrailTab 등
+│   ├── vehicles/                 # VehicleListClient, VehicleListFilters, VehicleListTable (목록 페이지 전용)
+│   ├── checklist/                # ChecklistPanel, ChecklistItemRow, ChecklistSummaryBanner
+│   ├── alarm/                    # AlarmList, AlarmItem, AlarmDetailDialog
+│   └── notifications/            # 알림 페이지 전용 컴포넌트
 ├── lib/
-│   ├── utils.ts                  # cn(), 포맷터
-│   ├── vin.ts                    # VIN 체크디지트 검증
-│   ├── checklist.ts              # 13개 체크리스트 채점 로직
-│   ├── vat-loss.ts               # 부가세 손실 계산
-│   └── mock/                     # Mock 데이터 typed export
-└── types/
-    └── index.ts                  # Vehicle, Container, Alarm 등 도메인 타입
+│   ├── utils.ts                  # cn() 등 범용 유틸
+│   ├── format.ts                 # 통화·날짜·VIN 포맷터
+│   ├── status.ts                 # 신호등 색상 단일 출처 (StatusTone → tone* 매핑)
+│   ├── vin.ts                    # VIN 체크디지트 검증 (ISO 3779) + WMI 디코딩
+│   ├── checklist.ts              # 13개 체크리스트 자동 채점 로직
+│   ├── vat-loss.ts               # 부가세 손실 계산 (4개 항목)
+│   ├── vehicle-bucket.ts         # 5종 bucket 분류 로직
+│   ├── current-user.ts           # 현재 로그인 사용자 (mock — 김민지 회계팀장)
+│   ├── forms/                    # zod 스키마·폼 유틸
+│   └── mock/                     # Mock 데이터 typed export (vehicles·alarms·sales-requests·dashboard-metrics·factory)
+└── types/                        # 도메인별 타입 분리
+    ├── index.ts                  # 전체 re-export (외부 import용 진입점)
+    ├── vehicle.ts                # Vehicle, VehicleStatus, PurchaseType 등
+    ├── vehicle-bucket.ts         # 5종 bucket enum
+    ├── checklist.ts              # ChecklistItem, ChecklistResult 등
+    ├── alarm.ts                  # Alarm, AlarmLevel
+    ├── sales-request.ts          # SalesUrgentRequest
+    ├── dashboard-metrics.ts      # KPI·추이·내 작업 현황
+    └── common.ts                 # 공용 유틸 타입
 ```
 
 ---
@@ -105,7 +111,7 @@ src/
 - **Server Component 기본**: `'use client'`는 인터랙션·React 훅·브라우저 API가 필요할 때만 명시.
 - **Props로 데이터 받기**: 컴포넌트 내부에서 직접 fetch 금지. 데이터 fetch는 Server Component(페이지 또는 layout)에서.
 - **shadcn/ui 직접 수정 X**: 필요 변형은 **wrapper 컴포넌트**로 작성. 예: `VehicleStatusBadge`가 내부에서 shadcn `Badge` 사용.
-- **도메인별 디렉토리**: 차량 관련은 `components/vehicle/`, 컨테이너 관련은 `components/container/`.
+- **도메인별 디렉토리**: 차량 상세는 `components/vehicle/`, 차량 목록은 `components/vehicles/`, 대시보드 위젯은 `components/dashboard/`. 도메인 무관 공통은 `components/common/`.
 - **파일명 = 컴포넌트명**: `KpiCard.tsx`에 `KpiCard` 단일 default 또는 named export.
 - **재사용 우선**: 같은 패턴이 두 번 나오면 컴포넌트로 추출.
 
@@ -140,15 +146,15 @@ src/
 - **Mock 데이터** 는 `lib/mock/*.ts`에 typed export.
 - **Server Component**에서 직접 import해서 사용 (`fetch` 호출 흉내 X).
 - 인터랙티브 데이터는 부모 Server Component에서 받아 props로 Client Component에 전달.
-- 필요 시 `app/api/*/route.ts`로 API 라우트를 만들어 Mock 응답 서빙.
-- 본 과제는 실제 외부 API(자동차365·카히스토리 등) 연동을 **하지 않습니다.**
+- 본 과제는 실제 외부 API(자동차365·카히스토리 등) 연동과 별도 API 라우트(`app/api/*`)를 **두지 않습니다.** 모든 데이터는 mock에서 직접 import.
 
 ---
 
 ## 10. TypeScript 규칙
 
 - `any` 금지. 정말 필요하면 `unknown` 후 narrowing.
-- 도메인 타입은 `types/index.ts` 단일 출처. 새 엔티티 추가 시 여기에 정의.
+- 도메인 타입은 `types/` 디렉토리에 **도메인별 파일로 분리** (vehicle.ts, alarm.ts, checklist.ts 등). `types/index.ts`는 re-export 진입점이며 직접 정의하지 않음.
+- 새 엔티티 추가 시: 새 파일 생성 후 `types/index.ts`에 re-export 추가.
 - Zod 스키마와 TypeScript 타입을 함께 정의: `type Foo = z.infer<typeof fooSchema>`
 - 컴포넌트 props는 `type FooProps = { ... }` 또는 `interface`. 일관 유지.
 - 외부 라이브러리 타입은 가능하면 그대로 import (재정의 X).
@@ -168,24 +174,12 @@ src/
 
 ---
 
-## 12. 커밋 규칙
+## 12. 작업 시 매번 확인할 체크리스트
 
-- **한국어 메시지**, 작업 단위로 **작은 커밋**.
-- 사용자가 명시적으로 지시할 때만 커밋 (`커밋해`·`커밋하자` 등).
-- 메시지 형태: `<영역>: <한 줄 요약>` + 빈 줄 + 상세 불릿(선택).
-- 예시:
-  - `차량 상세: 13개 체크리스트 패널 컴포넌트 추가`
-  - `대시보드: KPI 4종 카드 + 좌측 보더 색상 적용`
-  - `로직: VIN 체크디지트 검증 함수 + 테스트 케이스`
-
----
-
-## 13. 작업 시 매번 확인할 체크리스트
-
-- [ ] 이 작업과 관련된 design 문서를 읽었는가?
-- [ ] 신호등 색상이 일관되게 쓰였는가?
+- [ ] 이 작업과 관련된 docs(`business-logic.md`·`research.md` 등)를 읽었는가?
+- [ ] 신호등 색상이 `lib/status.ts`를 통해 일관되게 쓰였는가? (인라인 색상 금지)
 - [ ] 색상 외에 아이콘·라벨이 동반되는가?
 - [ ] 컴포넌트 책임이 단일한가? 100줄 넘지 않는가?
 - [ ] Server / Client 컴포넌트 구분이 명확한가?
-- [ ] 도메인 타입이 `types/`에 정의되어 있는가?
+- [ ] 도메인 타입이 `types/` 해당 도메인 파일에 정의되어 있는가?
 - [ ] `any`가 들어가지 않았는가?

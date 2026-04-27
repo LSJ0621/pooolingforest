@@ -16,12 +16,25 @@ import type {
  * - 체크리스트 항목에서 발생 (가장 흔함)
  * - 시간 기반 (수출신고 D-N, 외부감사 D-N 등)
  * - 시스템 알림 (한도 임박, 권한 정지 등)
+ * - 영업팀 긴급요청 (회계의 빠른 처리·재확인 요청)
+ *   → 대시보드의 SalesUrgentRequest 와 같은 데이터를 알림 채널로도 노출
  */
 export type AlarmSource =
   | { kind: "REQUIRED_CHECKLIST"; itemId: RequiredChecklistId }
   | { kind: "OPTIONAL_CHECKLIST"; itemId: OptionalChecklistId }
   | { kind: "TIME"; reason: "EXPORT_DECLARATION_DEADLINE" | "AUDIT_DUE" }
-  | { kind: "SYSTEM"; reason: "DEDUCTION_LIMIT" | "USER_FROZEN" };
+  | { kind: "SYSTEM"; reason: "DEDUCTION_LIMIT" | "USER_FROZEN" }
+  | {
+      kind: "SALES_REQUEST";
+      /** 원본 SalesUrgentRequest.id */
+      requestId: string;
+      /** 요청한 영업 담당자 이름 */
+      requesterName: string;
+      /** 영업 담당자 소속 팀 */
+      requesterTeam: string;
+      /** 관련 체크리스트 항목 라벨 (예: "필수 ④ 압류 미해제") */
+      relatedIssue?: string;
+    };
 
 export type Alarm = {
   /** 알람 ID */

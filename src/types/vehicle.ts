@@ -227,6 +227,8 @@ export type Vehicle = {
   // 담당자
   /** 담당 영업 (사용자 이름) */
   salesRep: string;
+  /** 회계 담당자 (사용자 이름) — 회계팀 내부 업무 분배 결과. 차량 관리 페이지의 담당자 컬럼·대시보드 회계 승인 대기 큐 필터의 단일 출처. */
+  accountantInCharge: string;
 
   // 도메인 영역
   purchase: Purchase;

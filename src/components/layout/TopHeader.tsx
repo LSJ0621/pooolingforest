@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Anchor } from "lucide-react";
 import { mockAlarms, sortAlarms, alarmCounts } from "@/lib/mock";
-import { HeaderSearch } from "./HeaderSearch";
 import { HeaderNotificationBell } from "./HeaderNotificationBell";
 import { HeaderUserMenu } from "./HeaderUserMenu";
 
@@ -29,10 +28,13 @@ export function TopHeader() {
             수출 ERP
           </span>
         </Link>
-        <HeaderSearch />
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <HeaderNotificationBell alarms={alarms} urgentCount={counts.urgent} />
+        <HeaderNotificationBell
+          alarms={alarms}
+          urgentCount={counts.urgent}
+          salesCount={counts.sales}
+        />
         <HeaderUserMenu />
       </div>
     </header>

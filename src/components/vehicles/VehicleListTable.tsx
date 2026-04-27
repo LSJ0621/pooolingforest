@@ -37,13 +37,14 @@ export function VehicleListTable({ vehicles }: Props) {
             <TableHead className="w-24">매입유형</TableHead>
             <TableHead className="w-32">상태</TableHead>
             <TableHead className="w-24">등록일</TableHead>
+            <TableHead className="w-24">담당자</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {vehicles.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={7}
+                colSpan={8}
                 className="h-24 text-center text-sm text-slate-500"
               >
                 해당 조건에 맞는 차량이 없습니다.
@@ -79,6 +80,9 @@ export function VehicleListTable({ vehicles }: Props) {
                   </TableCell>
                   <TableCell className="text-xs tabular-nums text-slate-600">
                     {formatDate(v.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-sm text-slate-700">
+                    {v.accountantInCharge}
                   </TableCell>
                 </TableRow>
               );

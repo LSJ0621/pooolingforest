@@ -10,14 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CURRENT_USER } from "@/lib/current-user";
 import { cn } from "@/lib/utils";
-
-/** Mock 현재 사용자 — Phase B 단계에서 정적 사용자 정보 */
-const CURRENT_USER = {
-  name: "김민지",
-  role: "회계팀장",
-  initial: "민",
-};
 
 export function HeaderUserMenu() {
   return (

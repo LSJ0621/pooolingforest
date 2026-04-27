@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ChecklistResultBadge } from "@/components/common/ChecklistResultBadge";
 import { formatDate } from "@/lib/format";
 import type { Vehicle } from "@/types";
@@ -22,14 +20,6 @@ export function VehicleDetailHeader({ vehicle }: Props) {
 
   return (
     <div className="space-y-4 rounded-lg border bg-white p-6 shadow-sm">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700"
-      >
-        <ArrowLeft size={14} aria-hidden />
-        대시보드로
-      </Link>
-
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2">

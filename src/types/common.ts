@@ -98,18 +98,21 @@ export const CONTAINER_SIZE_LABEL: Record<ContainerSize, string> = {
 // ─────────────────────────────────────────────────────────
 
 /**
- * 알람 단계 (2종).
+ * 알람 단계 (3종).
  * - URGENT: 사후 차단 시나리오 — 이미 통과한 차량이 사후 압류·도난·문서위조 등으로
  *           자동 차단된 케이스. 회계 팀장이 즉시 영업·관세사에 통보해야 함.
+ * - SALES: 영업팀 긴급요청 — 선적 일정 단축·고객 변경 등 영업이 회계에 빠른
+ *          처리 또는 확인을 요청하는 케이스. 차단 사유가 아니므로 "주의"(노란색) 톤.
  * - INFO: 일상 공지·시간 알림 (외부감사 D-N, 부가세 신고 D-N 등)
  *
  * 이전의 WARNING 단계는 차량 관리 페이지의 "주의" bucket 으로 흡수됨 — 회계가
  * 일상적으로 차량 리스트에서 처리하므로 알람으로 따로 띄우지 않는다.
  */
-export type AlarmLevel = "URGENT" | "INFO";
+export type AlarmLevel = "URGENT" | "SALES" | "INFO";
 
 export const ALARM_LEVEL_LABEL: Record<AlarmLevel, string> = {
   URGENT: "긴급",
+  SALES: "영업팀",
   INFO: "정보",
 };
 

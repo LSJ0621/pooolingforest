@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Info,
+  Megaphone,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -67,6 +68,12 @@ export const alarmLevelVisual: Record<AlarmLevel, StatusVisual> = {
     tone: "destructive",
     icon: XCircle,
     label: ALARM_LEVEL_LABEL.URGENT,
+  },
+  // 영업팀 긴급요청 — 차단 사유는 아니므로 노란색(warning) 톤 + 메가폰 아이콘
+  SALES: {
+    tone: "warning",
+    icon: Megaphone,
+    label: ALARM_LEVEL_LABEL.SALES,
   },
   INFO: { tone: "info", icon: Info, label: ALARM_LEVEL_LABEL.INFO },
 };

@@ -1,17 +1,20 @@
 /**
- * Mock 알람 데이터 — 7건 (사후 차단 시나리오 + 일상 공지)
+ * Mock 알람 데이터 — 사후 차단 시나리오 + 영업팀 긴급요청 + 일상 공지
  *
  * 분포:
  * - 🔴 긴급 (URGENT) 4건: 회계 승인 후 사후 차단 발생 — 자동차365·카히스토리·세무서·관세사
  *   외부 신호 갱신 결과 신규 압류·도난·문서위조·수출신고 정정이 감지된 케이스.
  *   회계 팀장이 즉시 영업·관세사에 통보해야 하는 시나리오.
+ * - 🟡 영업팀 (SALES) N건: 영업 담당자가 차단·주의 차량에 대해 회계에 보낸 긴급요청
+ *   (대시보드의 SalesUrgentRequest 데이터를 알람 채널로도 노출 — 단일 출처 유지).
  * - 🔵 정보 (INFO) 3건: 외부감사 D-N, 부가세 신고 D-N, 의제공제 한도 임박
  *
  * 검증 단계의 일상 BLOCKED/WARNING 차량은 차량 관리(`/vehicles`) 페이지에서 회계가
  * 직접 처리하므로 알람으로 또 띄우지 않는다.
  */
 
-import type { Alarm } from "@/types";
+import type { Alarm, SalesUrgentRequest } from "@/types";
+import { mockSalesUrgentRequests } from "./sales-requests";
 import { mockVehicles } from "./vehicles";
 
 // 사후 차단 시연 대상 — 이미 통과(SEAL_CONFIRMED·LOADED) 된 차량의 VIN 4개를 골라
@@ -20,6 +23,33 @@ import { mockVehicles } from "./vehicles";
 const POST_APPROVED_VINS = mockVehicles
   .filter((v) => v.status === "SEAL_CONFIRMED" || v.status === "LOADED")
   .map((v) => v.vin);
+
+/**
+ * 영업팀 긴급요청 → 알람 변환.
+ * 대시보드의 SalesUrgentRequest 와 알림이 같은 데이터를 공유한다.
+ */
+function salesRequestToAlarm(req: SalesUrgentRequest): Alarm {
+  return {
+    id: `alm-sales-${req.id}`,
+    level: "SALES",
+    targetVin: req.vin || undefined,
+    title: `[영업팀 긴급요청] ${req.requesterName} (${req.requesterTeam})`,
+    source: {
+      kind: "SALES_REQUEST",
+      requestId: req.id,
+      requesterName: req.requesterName,
+      requesterTeam: req.requesterTeam,
+      relatedIssue: req.relatedIssue,
+    },
+    triggeredAt: req.requestedAt,
+    currentState: req.message,
+    requiredAction: req.relatedIssue
+      ? `${req.relatedIssue} 항목을 재검토하고 영업에 회신하세요.`
+      : "회계 검토 후 영업에 회신하세요.",
+  };
+}
+
+const SALES_ALARMS: Alarm[] = mockSalesUrgentRequests.map(salesRequestToAlarm);
 
 export const mockAlarms: Alarm[] = [
   // ─── 🔴 긴급 — 사후 차단 시나리오 ───
@@ -64,6 +94,9 @@ export const mockAlarms: Alarm[] = [
     requiredAction: "관세사 정정 신청 후 재확인",
   },
 
+  // ─── 🟡 영업팀 긴급요청 ─── (SalesUrgentRequest → Alarm 자동 변환)
+  ...SALES_ALARMS,
+
   // ─── 🔵 정보 — 일상 공지 ───
   {
     id: "alm-005",
@@ -88,9 +121,9 @@ export const mockAlarms: Alarm[] = [
   },
 ];
 
-/** 알람을 (level=URGENT > INFO) → 최신 순으로 정렬 */
+/** 알람을 (level=URGENT > SALES > INFO) → 최신 순으로 정렬 */
 export function sortAlarms(list: Alarm[] = mockAlarms): Alarm[] {
-  const order = { URGENT: 0, INFO: 1 } as const;
+  const order = { URGENT: 0, SALES: 1, INFO: 2 } as const;
   return [...list].sort((a, b) => {
     const lv = order[a.level] - order[b.level];
     if (lv !== 0) return lv;
@@ -102,6 +135,7 @@ export function sortAlarms(list: Alarm[] = mockAlarms): Alarm[] {
 export function alarmCounts(list: Alarm[] = mockAlarms) {
   return {
     urgent: list.filter((a) => a.level === "URGENT").length,
+    sales: list.filter((a) => a.level === "SALES").length,
     info: list.filter((a) => a.level === "INFO").length,
   };
 }

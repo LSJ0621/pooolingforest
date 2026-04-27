@@ -5,7 +5,8 @@
       "name": "Next.js Dev Server (poolingforest)",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["dev"],
-      "port": 4000
+      "port": 4000,
+      "autoPort": true
     }
   ]
 }

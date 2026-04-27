@@ -18,10 +18,6 @@ export default function VehiclesPage() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-950">
             차량 관리
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            등록된 모든 차량을 한 화면에서 조회·승인합니다. 검증 완료 차량은
-            행에서 직접 회계 승인하세요.
-          </p>
         </header>
 
         <Suspense fallback={<div className="text-sm text-slate-500">불러오는 중...</div>}>

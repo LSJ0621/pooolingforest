@@ -74,6 +74,8 @@ export type CreateVehicleSpec = {
   color?: string;
   status: Vehicle["status"];
   salesRep: string;
+  /** 회계 담당자 (옵션) — 미지정 시 mockVehicles 의 분배 매핑이 덮어씀 */
+  accountantInCharge?: string;
   purchase: Purchase;
   sales?: Sales;
   /** 첨부된 매입증빙 종류 (지정 안 하면 5종 모두) */
@@ -134,6 +136,7 @@ export function createVehicle(spec: CreateVehicleSpec): Vehicle {
     status: spec.status,
     checklistResult: "VERIFIED", // 채점 후 덮어씀
     salesRep: spec.salesRep,
+    accountantInCharge: spec.accountantInCharge ?? "미배정", // mockVehicles 의 ACCOUNTANT_ASSIGNMENTS 매핑이 최종 덮어씀
     purchase: spec.purchase,
     sales: spec.sales,
     verification,
