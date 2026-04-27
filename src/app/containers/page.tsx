@@ -1,10 +1,17 @@
-import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
+import { redirect } from "next/navigation";
+import { sortContainersByEtd } from "@/lib/mock";
 
-export default function ContainersPage() {
+/**
+ * /containers 진입 시 출항 임박 컨테이너로 자동 이동.
+ * 좌측 사이드바 리스트는 layout 에서 항상 표시됨.
+ */
+export default function ContainersIndexPage() {
+  const first = sortContainersByEtd()[0];
+  if (first) redirect(`/containers/${first.id}`);
+
   return (
-    <PagePlaceholder
-      title="컨테이너 관리"
-      description="Phase D3 단계에서 좌측 컨테이너 리스트·5칸 슬롯 시각화·대체 추천 패널을 구현합니다."
-    />
+    <div className="px-8 py-12 text-center">
+      <p className="text-sm text-slate-500">컨테이너가 없습니다.</p>
+    </div>
   );
 }
