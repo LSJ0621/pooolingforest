@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
+import { AppShell } from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -25,7 +26,7 @@ export default function RootLayout({
     <html lang="ko">
       <body className={`${geistMono.variable} antialiased`}>
         <TooltipProvider>
-          {children}
+          <AppShell>{children}</AppShell>
           <Toaster richColors position="top-right" />
         </TooltipProvider>
       </body>
