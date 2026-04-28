@@ -2,11 +2,7 @@ import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MatchingBadge } from "@/components/vehicle/MatchingBadge";
 import { formatDate, formatKrwExact, formatVin } from "@/lib/format";
-import {
-  PURCHASE_TYPE_LABEL,
-  SALES_TYPE_LABEL,
-  type Vehicle,
-} from "@/types";
+import { PURCHASE_TYPE_LABEL, type Vehicle } from "@/types";
 
 type Props = {
   vehicle: Vehicle;
@@ -87,10 +83,6 @@ export function MatchingTab({ vehicle }: Props) {
             <ul className="mt-1.5 space-y-0.5 text-xs">
               {vehicle.sales ? (
                 <>
-                  <Item
-                    label="매출유형"
-                    value={SALES_TYPE_LABEL[vehicle.sales.salesType]}
-                  />
                   <Item
                     label="수출신고필증"
                     value={

@@ -61,6 +61,47 @@ function makePhotos(date: string): VehiclePhoto[] {
 }
 
 // ─────────────────────────────────────────────────────────
+// 인보이스 (C/I·P/L) 자동 생성 헬퍼
+// ─────────────────────────────────────────────────────────
+
+/** YYYY-MM-DD 에 일수 더해서 같은 형식으로 반환 */
+function addDays(yyyyMmDd: string, days: number): string {
+  const d = new Date(`${yyyyMmDd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 인보이스 번호 — `{prefix}-{YYYY}-{MM}-{VIN뒤6}` 결정론적 생성 */
+function makeInvoiceNo(
+  prefix: "CI" | "PL",
+  invoiceDate: string,
+  vin: string,
+): string {
+  const year = invoiceDate.slice(0, 4);
+  const month = invoiceDate.slice(5, 7);
+  const suffix = vin.slice(-6);
+  return `${prefix}-${year}-${month}-${suffix}`;
+}
+
+/**
+ * Sales 객체에 인보이스 필드를 채워 반환.
+ * spec.sales 에 미리 지정한 값이 있으면 그대로 보존하고, 없는 필드만 자동 생성.
+ * 인보이스 발행일은 매집일 +7일 (실무 평균 — 매입 후 1주일 내 발행).
+ */
+function withInvoice(sales: Sales, purchaseDate: string, vin: string): Sales {
+  const invoiceDate =
+    sales.commercialInvoiceDate ?? addDays(purchaseDate, 7);
+  return {
+    ...sales,
+    commercialInvoiceNo:
+      sales.commercialInvoiceNo ?? makeInvoiceNo("CI", invoiceDate, vin),
+    commercialInvoiceDate: invoiceDate,
+    packingListNo:
+      sales.packingListNo ?? makeInvoiceNo("PL", invoiceDate, vin),
+  };
+}
+
+// ─────────────────────────────────────────────────────────
 // createVehicle 빌더
 // ─────────────────────────────────────────────────────────
 
@@ -125,6 +166,12 @@ export function createVehicle(spec: CreateVehicleSpec): Vehicle {
     ...spec.matching,
   };
 
+  // 매출 등록된 차량은 인보이스(C/I)·패킹리스트(P/L)도 자동 생성.
+  // spec.sales 에 미리 지정한 값이 있으면 그대로 사용.
+  const sales: Sales | undefined = spec.sales
+    ? withInvoice(spec.sales, purchaseDate, vin)
+    : undefined;
+
   // raw vehicle (체크리스트 placeholder)
   const draft: Vehicle = {
     vin,
@@ -138,7 +185,7 @@ export function createVehicle(spec: CreateVehicleSpec): Vehicle {
     salesRep: spec.salesRep,
     accountantInCharge: spec.accountantInCharge ?? "미배정", // mockVehicles 의 ACCOUNTANT_ASSIGNMENTS 매핑이 최종 덮어씀
     purchase: spec.purchase,
-    sales: spec.sales,
+    sales,
     verification,
     theftCheck,
     matching,

@@ -12,7 +12,6 @@ import type {
   CurrencyCode,
   MatchingStatus,
   PurchaseType,
-  SalesType,
   TheftCheckStatus,
   TheftSuspicionFlag,
   VehicleStatus,
@@ -92,6 +91,10 @@ export type Purchase = {
 // 매출 정보
 // ─────────────────────────────────────────────────────────
 
+/**
+ * 매출 정보. 본 ERP는 영세율 수출 전용이므로 매출 유형 구분 필드는 두지 않는다.
+ * (영세율 부인 여부는 필수 ⑥ EXPORT_MRN 체크리스트로 판정한다.)
+ */
 export type Sales = {
   /** 바이어 코드 또는 회사명 */
   buyerCode: string;
@@ -99,7 +102,6 @@ export type Sales = {
   buyerCountry: string;
   /** 도착 항구 (예: "Qingdao") */
   buyerPort?: string;
-  salesType: SalesType;
   /** 외화 매출가 */
   priceForeign: number;
   /** 외화 통화 */
@@ -112,8 +114,12 @@ export type Sales = {
   exportDeclarationNo?: string;
   /** 수출신고 수리일 (YYYY-MM-DD) */
   exportDeclarationDate?: string;
-  /** 영세율 적용 여부 */
-  zeroRateApplied: boolean;
+  /** Commercial Invoice 번호 (예: "CI-2026-04-100028") */
+  commercialInvoiceNo?: string;
+  /** Commercial Invoice 발행일 (YYYY-MM-DD) */
+  commercialInvoiceDate?: string;
+  /** Packing List 번호 (예: "PL-2026-04-100028") */
+  packingListNo?: string;
 };
 
 // ─────────────────────────────────────────────────────────
@@ -157,36 +163,6 @@ export type TheftCheck = {
   suspicionFlags: TheftSuspicionFlag[];
   /** 의심 신호로 인해 수동 조회가 필요한지 (suspicionFlags.length > 0) */
   required: boolean;
-};
-
-// ─────────────────────────────────────────────────────────
-// 선적 릴리즈 승인 (회계, 적입 전)
-// ─────────────────────────────────────────────────────────
-
-export type ShipmentReleaseApproval = {
-  /** 승인 여부 */
-  approved: boolean;
-  /** 승인자 (User.id) */
-  approvedBy?: string;
-  /** 승인 시각 ISO */
-  approvedAt?: string;
-  /** 승인 시 회계가 남긴 메모 (특히 주의 필요 차량의 판단 근거) */
-  note?: string;
-};
-
-// ─────────────────────────────────────────────────────────
-// 적입 정보 (⑤ 단계)
-// ─────────────────────────────────────────────────────────
-
-export type LoadingInfo = {
-  /** 컨테이너 번호 (11자리) */
-  containerNo: string;
-  /** 봉인번호 */
-  sealNo?: string;
-  /** 적입 슬롯 번호 (1~5) */
-  slotNo?: number;
-  /** 적입 사진 (전·후) */
-  shoringPhotos: string[];
 };
 
 // ─────────────────────────────────────────────────────────
@@ -242,10 +218,6 @@ export type Vehicle = {
   purchaseDocs: AttachedDocument[];
   additionalDocs: AttachedDocument[];
   vehiclePhotos: VehiclePhoto[];
-
-  // 승인·적입
-  releaseApproval?: ShipmentReleaseApproval;
-  loadingInfo?: LoadingInfo;
 
   // 메타
   /** 매집 등록 시각 ISO */

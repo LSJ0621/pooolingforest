@@ -6,8 +6,8 @@
  *
  * | bucket    | 의미                            | 매핑                                |
  * |-----------|---------------------------------|-------------------------------------|
- * | sold      | 판매 완료                        | SEAL_CONFIRMED                      |
- * | approved  | 판매 가능 (회계 승인 끝)         | LOADED                              |
+ * | sold      | 선적 완료                        | SEAL_CONFIRMED                      |
+ * | approved  | 적입 완료 (회계 승인 끝)         | LOADED                              |
  * | verified  | 승인 대기 — 검증 완료            | PENDING_RELEASE + VERIFIED          |
  * | warning   | 승인 대기 — 주의                 | PENDING_RELEASE + WARNING           |
  * | blocked   | 승인 대기 — 차단                 | VERIFYING + BLOCKED                 |
@@ -21,8 +21,8 @@ export type VehicleBucket =
   | "blocked";
 
 export const VEHICLE_BUCKET_LABEL: Record<VehicleBucket, string> = {
-  sold: "판매 완료",
-  approved: "판매 가능",
+  sold: "선적 완료",
+  approved: "적입 완료",
   verified: "검증 완료",
   warning: "주의",
   blocked: "차단",

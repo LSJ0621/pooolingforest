@@ -1,7 +1,7 @@
-import { CheckCircle2, Hash, MinusCircle } from "lucide-react";
+import { Hash, MinusCircle } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { formatDate, formatKrw, formatUsd } from "@/lib/format";
-import { SALES_TYPE_LABEL, type Sales } from "@/types";
+import type { Sales } from "@/types";
 
 type Props = {
   sales?: Sales;
@@ -56,21 +56,6 @@ export function SalesInfoCard({ sales }: Props) {
           value={`1 ${sales.foreignCurrency} = ${sales.fxRate.toLocaleString("ko-KR")}원`}
           numeric
         />
-        <Row
-          label="매출유형"
-          value={
-            <span className="inline-flex items-center gap-1">
-              {SALES_TYPE_LABEL[sales.salesType]}
-              {sales.zeroRateApplied && (
-                <CheckCircle2
-                  size={12}
-                  className="text-green-600"
-                  aria-label="영세율 적용"
-                />
-              )}
-            </span>
-          }
-        />
         {sales.exportDeclarationNo && (
           <Row
             label="수출신고"
@@ -84,6 +69,36 @@ export function SalesInfoCard({ sales }: Props) {
         )}
         {sales.exportDeclarationDate && (
           <Row label="신고일" value={formatDate(sales.exportDeclarationDate)} />
+        )}
+        {sales.commercialInvoiceNo && (
+          <Row
+            label="C/I 번호"
+            value={
+              <span className="inline-flex items-center gap-1">
+                <Hash size={11} className="text-slate-400" aria-hidden />
+                <span className="font-mono text-xs">
+                  {sales.commercialInvoiceNo}
+                </span>
+              </span>
+            }
+          />
+        )}
+        {sales.commercialInvoiceDate && (
+          <Row
+            label="C/I 발행일"
+            value={formatDate(sales.commercialInvoiceDate)}
+          />
+        )}
+        {sales.packingListNo && (
+          <Row
+            label="P/L 번호"
+            value={
+              <span className="inline-flex items-center gap-1">
+                <Hash size={11} className="text-slate-400" aria-hidden />
+                <span className="font-mono text-xs">{sales.packingListNo}</span>
+              </span>
+            }
+          />
         )}
       </CardContent>
     </Card>
@@ -101,7 +116,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start gap-2">
-      <dt className="w-20 shrink-0 text-xs text-slate-500">{label}</dt>
+      <dt className="w-24 shrink-0 text-xs text-slate-500">{label}</dt>
       <dd
         className={
           (numeric ? "tabular-nums " : "") +

@@ -165,11 +165,14 @@ function evalTheftCheck(v: Vehicle): RequiredChecklistItem {
 // 주의 항목 평가
 // ─────────────────────────────────────────────────────────
 
-/** 주의 ① 현금매입 + 영세율 수출 비대칭 */
+/**
+ * 주의 ① 현금매입 + 영세율 수출 비대칭.
+ * 본 ERP는 모든 매출이 영세율 수출이므로, 매입유형이 "개인 현금" 인지만 보면 된다.
+ * (매출이 아직 미등록이면 비대칭 판정 보류)
+ */
 function evalCashVsZeroRate(v: Vehicle): OptionalChecklistItem {
   const isAsymmetric =
-    v.purchase.purchaseType === "INDIVIDUAL_CASH" &&
-    v.sales?.salesType === "ZERO_RATE_EXPORT";
+    v.purchase.purchaseType === "INDIVIDUAL_CASH" && !!v.sales;
   return {
     id: "CASH_VS_ZERO_RATE",
     name: OPTIONAL_CHECKLIST_LABEL.CASH_VS_ZERO_RATE,

@@ -12,3 +12,4 @@ export * from "./vehicle-bucket";
 export * from "./alarm";
 export * from "./sales-request";
 export * from "./dashboard-metrics";
+export * from "./vin-lookup";

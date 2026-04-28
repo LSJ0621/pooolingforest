@@ -27,8 +27,8 @@ export const VEHICLE_STATUS_LABEL: Record<VehicleStatus, string> = {
   COLLECTING: "증빙 수집",
   VERIFYING: "검증·신고 확인",
   PENDING_RELEASE: "회계 승인 대기",
-  LOADED: "판매 가능",
-  SEAL_CONFIRMED: "판매 완료",
+  LOADED: "적입 완료",
+  SEAL_CONFIRMED: "선적 완료",
 };
 
 // ─────────────────────────────────────────────────────────
@@ -63,19 +63,6 @@ export const PURCHASE_TYPE_LABEL: Record<PurchaseType, string> = {
   INDIVIDUAL_CASH: "개인 현금",
   AUCTION: "경매",
   EXEMPT_SIMPLE: "면세·간이",
-};
-
-// ─────────────────────────────────────────────────────────
-// 매출 유형
-// ─────────────────────────────────────────────────────────
-
-export type SalesType =
-  | "ZERO_RATE_EXPORT" // 영세율 수출 (본 ERP의 기본)
-  | "DOMESTIC_TAX"; //   국내 과세 거래 (예외 케이스)
-
-export const SALES_TYPE_LABEL: Record<SalesType, string> = {
-  ZERO_RATE_EXPORT: "영세율 수출",
-  DOMESTIC_TAX: "국내 과세",
 };
 
 // ─────────────────────────────────────────────────────────
@@ -191,7 +178,7 @@ export const MATCHING_STATUS_LABEL: Record<MatchingStatus, string> = {
 };
 
 // ─────────────────────────────────────────────────────────
-// 통화 코드 (외화 매출용)
+// 통화 코드 (외화 매출용 — 본 ERP는 수출 전용이므로 KRW 미지원)
 // ─────────────────────────────────────────────────────────
 
-export type CurrencyCode = "KRW" | "USD" | "EUR" | "JPY" | "CNY";
+export type CurrencyCode = "USD" | "EUR" | "JPY" | "CNY";

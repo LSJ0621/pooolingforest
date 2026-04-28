@@ -21,10 +21,10 @@ import type { Vehicle, VehicleBucket } from "@/types";
 
 /** 차량 한 대를 5종 bucket 중 하나로 분류 */
 export function getVehicleBucket(vehicle: Vehicle): VehicleBucket {
-  // 판매 완료 — 봉인 확인까지 끝남
+  // 선적 완료 — 봉인 확인까지 끝남
   if (vehicle.status === "SEAL_CONFIRMED") return "sold";
 
-  // 판매 가능 — 적입 단계 (회계 승인 통과 후)
+  // 적입 완료 — 컨테이너 적재 단계 (회계 승인 통과 후)
   if (vehicle.status === "LOADED") return "approved";
 
   // 승인 대기 단계는 체크리스트 결과로 분기
